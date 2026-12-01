@@ -9,7 +9,8 @@
     {
       "name": "conseil",
       "source": "./",
-      "description": "Conseil contradictoire qui juge une idée, un plan ou une décision et rend un verdict net."
+      "description": "Conseil contradictoire qui juge une idée, un plan ou une décision et rend un verdict net.",
+      "category": "productivity"
     }
   ]
 }
