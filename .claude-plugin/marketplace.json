@@ -1,0 +1,15 @@
+{
+  "name": "scconseil",
+  "description": "Marketplace du skill Conseil pour Claude Code",
+  "owner": {
+    "name": "Lutsssss",
+    "url": "https://github.com/Lutsssss"
+  },
+  "plugins": [
+    {
+      "name": "conseil",
+      "source": "./",
+      "description": "Conseil contradictoire qui juge une idée, un plan ou une décision et rend un verdict net."
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "conseil",
+  "displayName": "Conseil",
+  "version": "1.0.0",
+  "description": "Un conseil contradictoire qui juge vos idées, plans et décisions au lieu de les valider, puis rend un verdict net : FONCE, FONCE SOUS CONDITIONS, RETRAVAILLE, PIVOTE ou ABANDONNE.",
+  "author": {
+    "name": "Lutsssss",
+    "url": "https://github.com/Lutsssss"
+  },
+  "homepage": "https://github.com/Lutsssss/SCconseil",
+  "repository": "https://github.com/Lutsssss/SCconseil",
+  "keywords": ["decision", "critique", "avocat-du-diable", "review", "anti-complaisance", "francais"]
+}
