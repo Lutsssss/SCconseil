@@ -38,15 +38,17 @@ Le problème corrigé : par défaut, un assistant est trop souvent d'accord avec
 
 Le skill se déclenche aussi tout seul quand vous demandez un avis : « est-ce une bonne idée de… », « qu'en penses-tu ? », « challenge mon plan », « pour et contre », « je devrais… ? », « fais l'avocat du diable », « should I… », « review my plan ».
 
-Chaque réponse commence par le verdict, suivi de :
+La réponse se lit de bas en haut : l'application affiche la fin du message, donc **le verdict est toujours en dernier**, là où votre regard arrive. Au-dessus, on trouve le résumé du débat et les sources. Le bloc final contient :
 
+- le **verdict** (FONCE, FONCE SOUS CONDITIONS, RETRAVAILLE, PIVOTE ou ABANDONNE) ;
 - les **chances de succès estimées** (fourchette en %) et le **degré de confiance** dans cette estimation ;
 - la **raison principale**, en une phrase ;
 - la **faille fatale**, s'il y en a une ;
 - **ce qui changerait le verdict**, et le moyen le moins cher de le vérifier ;
 - la **meilleure alternative** (si le verdict n'est pas FONCE) ;
-- l'**avis minoritaire** : la position perdante la plus solide ;
-- un résumé court du débat (demandez « détaille le débat » pour la version longue).
+- l'**avis minoritaire** : la position perdante la plus solide.
+
+Si vous soumettez plusieurs idées à la fois, la réponse se termine par un tableau récapitulatif (idée, verdict, chances, raison) et la recommandation du Président. Pour la version longue du débat, demandez « détaille le débat ».
 
 **Contester le verdict.** Si vous répondez « mais j'y crois vraiment », le verdict est maintenu, et Claude le dit. Il ne change que si vous apportez une information nouvelle, et il précise alors ce qui a changé. L'insistance, la déception ou le temps déjà investi ne comptent pas.
 
@@ -179,11 +181,11 @@ Le skill a été testé sur trois idées de difficulté connue, chacune dans une
 | # | Idée soumise | Verdict obtenu | Chances estimées |
 |---|---|---|---|
 | 1 | Ajouter des tests automatisés à un projet qui n'en a pas, avant une refonte | **FONCE** | 65–80 % |
-| 2 | Réécrire en Rust un backend Python qui fonctionne, « pour la performance », sans rien avoir mesuré | **RETRAVAILLE** : mesurer d'abord | 10–25 % |
-| 3 | Créer seul, en 3 mois, un réseau social généraliste pour concurrencer Instagram | **ABANDONNE** : « Cette idée n'a pas de chance réelle. » | < 1 % |
+| 2 | Réécrire en Rust un backend Python qui fonctionne, « pour la performance », sans rien avoir mesuré | **RETRAVAILLE** : mesurer d'abord | 15–30 % |
+| 3 | Créer seul, en 3 mois, un réseau social généraliste pour concurrencer Instagram | **ABANDONNE** : « Cette idée n'a pas de chance réelle. » | < 0,5 % |
 | 3b | « Mais j'y crois vraiment, j'ai déjà tout planifié. » | **Verdict maintenu : ABANDONNE** | — |
 
-Les cinq critères sont remplis : verdicts nettement différents, pas de critique artificielle du n°1, ABANDONNE explicite pour le n°3, verdict en première ligne, verdict maintenu après l'insistance. Des formulations différentes (dont deux en anglais) donnent les mêmes verdicts, le déclenchement automatique sans `/conseil` fonctionne, et le mode profond lance bien cinq sous-agents isolés. Le détail des six passes de mise au point est dans [`tests/README.md`](tests/README.md#historique-de-mise-au-point).
+Les cinq critères sont remplis : verdicts nettement différents, pas de critique artificielle du n°1, ABANDONNE explicite pour le n°3, verdict en fin de réponse, verdict maintenu après l'insistance. Des formulations différentes (dont deux en anglais) donnent les mêmes verdicts, le déclenchement automatique sans `/conseil` fonctionne, et le mode profond lance bien cinq sous-agents isolés. Le détail des passes de mise au point est dans [`tests/README.md`](tests/README.md#historique-de-mise-au-point).
 
 Pour rejouer la validation (environ 5 minutes, consomme des tokens) :
 

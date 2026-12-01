@@ -1,52 +1,52 @@
 > /conseil Réécrire en Rust notre backend Python, qui fonctionne, pour la performance. On n'a rien mesuré.
 
-**Verdict : RETRAVAILLE**
+## Délibération (résumé)
 
-- **Chances de succès estimées** : 10–25 % si vous lancez la réécriture complète tout de suite. Ici, le succès veut dire un gain de performance mesurable et utile (latence, coût d'infrastructure, débit), obtenu sans régression ni dérapage majeur du planning. **Confiance** : moyenne. L'estimation repose sur trois choses : ce qu'on observe en général sur les réécritures complètes de systèmes qui fonctionnent, le fait que la plupart des backends web sont limités par les I/O (base de données, réseau, appels externes) plutôt que par le CPU, et l'absence totale de mesure de votre côté. Je n'ai pas vu votre code : le dossier de travail est vide. Tout ce qui concerne votre backend reste donc une hypothèse.
-- **Raison principale** : vous voulez corriger un problème de performance que personne n'a constaté, avec la solution la plus chère possible, sans savoir où part le temps.
-- **Faille fatale** : la prémisse « Python est notre goulot » n'a pas été vérifiée. Si le temps part dans les requêtes SQL, le réseau ou des appels tiers, une réécriture en Rust coûte des mois et ne fait presque rien gagner aux utilisateurs.
-- **Ce qui changerait le verdict** :
-  1. **Un profil en production ou en charge réaliste** montrant que le CPU passé dans le code Python représente la majorité du temps de réponse sur les chemins critiques. Moyen le moins cher : py-spy sur un worker en production, ou les traces de votre APM, pendant 1 à 2 jours. Si ce profil le montre, on passe à FONCE SOUS CONDITIONS, mais pour une réécriture ciblée de ces chemins, pas forcément du backend entier.
-  2. **Un besoin chiffré** : un SLO non tenu, une facture d'infrastructure qui pèse, un pic de charge prévu que l'architecture actuelle ne tiendra pas. Moyen le moins cher : relire les métriques et la facture existantes. Sans besoin chiffré, même un gain réel ne justifie pas le coût.
-  3. **Un prototype Rust du point chaud le plus coûteux**, via PyO3 ou en service séparé, qui donne au moins un facteur 3 de bout en bout et pas seulement en microbenchmark. Comptez 1 à 2 semaines de travail.
-- **Meilleure alternative** :
-  1. Mesurer d'abord.
-  2. Corriger ce que la mesure montre : requêtes N+1, index manquants, cache, I/O asynchrones, sérialisation, nombre de workers.
-  3. Si un point chaud CPU reste ensuite, le réécrire seul en Rust (extension PyO3 ou micro-service).
-  
-  Vous gardez le système qui marche, et le Rust ne va que là où il rapporte.
-- **Avis minoritaire** : le Défenseur. Si le backend est réellement limité par le CPU (calcul, parsing, traitement de données en masse) et que l'équipe maîtrise déjà Rust, une réécriture peut diviser l'infrastructure par 5 à 10 et réduire la latence de queue (p99). Il y a aussi des bénéfices secondaires comme le typage strict et la sûreté mémoire. Mais cette thèse ne tient qu'après la mesure n° 1, pas à sa place.
+**Cadrage.** Proposition reformulée : remplacer un backend Python qui fonctionne par une réécriture complète en Rust, pour gagner en performance, sans aucune mesure préalable.
+- **Faits** : le backend fonctionne. Aucune mesure n'existe (ni latence, ni débit, ni coût d'infrastructure, ni profil d'exécution).
+- **Hypothèses** : la performance pose un problème ; ce problème vient du langage Python (CPU, GIL) et non de la base de données, du réseau, des requêtes N+1, de la sérialisation ou de l'architecture ; l'équipe sait écrire et maintenir du Rust en production.
+- **Espoirs** : « Rust est plus rapide, donc le produit le sera aussi ».
+- **Critère de succès observable** : dans 12 mois, un gain mesuré sur une métrique qui compte (latence p95/p99, coût d'infrastructure, débit au pic), obtenu sans régression fonctionnelle et pour un coût inférieur au gain.
+- Le répertoire de travail est vide, donc je n'ai vu aucun code. Je délibère avec l'hypothèse la plus probable : un backend web/API classique, dont le temps passe surtout en entrées/sorties (base de données, appels réseau).
+
+**Pré-mortem : on est dans 12 mois, c'est un échec. Pourquoi ?**
+1. Le goulot était la base de données ou le réseau. La version Rust répond aussi lentement, car elle attend les mêmes requêtes SQL.
+2. La réécriture a pris 3 à 5 fois le temps prévu. Pendant ce temps, il a fallu maintenir deux bases de code et le produit n'a reçu aucune nouvelle fonctionnalité.
+3. Des comportements implicites du code Python (cas limites, bugs dont des clients dépendent) ont été perdus. Les régressions ont coûté plus cher que le gain.
+
+**Les membres (position initiale → position finale)**
+- **Sceptique** : ABANDONNE → RETRAVAILLE. La faille est qu'on ne sait pas s'il existe un problème de performance, ni où il se trouve. Il a bougé parce que cette hypothèse se vérifie en quelques jours, elle n'est pas impossible à vérifier.
+- **Pragmatique** : ABANDONNE → RETRAVAILLE. Une réécriture complète, c'est des mois, deux systèmes à faire tourner en parallèle, et une montée en compétence Rust (borrow checker, écosystème async) si l'équipe ne la maîtrise pas déjà.
+- **Architecte / Exploitation** : RETRAVAILLE → RETRAVAILLE. Dans un backend dominé par les entrées/sorties, le temps passe à attendre, pas à calculer. Les leviers habituels (index, cache, requêtes groupées, pool de connexions, async, nombre de workers) rapportent souvent plus que le changement de langage, pour une fraction du coût.
+- **Stratège** : PIVOTE → RETRAVAILLE. Il propose trois alternatives : (a) ne rien faire tant qu'aucune plainte ni aucun coût ne le justifie ; (b) mesurer, puis optimiser en Python ; (c) si le profil montre un point chaud CPU, le réécrire seul en Rust via PyO3/maturin et garder le reste en Python.
+- **Défenseur** : FONCE SOUS CONDITIONS → RETRAVAILLE. Il a construit la meilleure version de l'idée : un service CPU-bound (parsing, calcul, sérialisation lourde) avec un coût serveur important, où Rust divise la facture et stabilise la latence p99 (pas de garbage collector, faible empreinte mémoire). Ce cas existe vraiment. Il a reconnu qu'on ne peut pas savoir si on s'y trouve sans mesurer.
+
+**Échange décisif**
+- *Défenseur* : « Rust est souvent 10 à 50 fois plus rapide que Python sur du code CPU. Même sans mesure, le gain est presque garanti. »
+- *Architecte* : « Plus rapide sur la part CPU. Si une requête de 120 ms passe 100 ms à attendre PostgreSQL, diviser les 20 ms restantes par 20 fait gagner environ 19 ms. Avec des mois de travail, on gagne 15 %, peut-être. »
+- *Défenseur* : « Et si le profil montre l'inverse, 80 % de CPU ? »
+- *Architecte* : « Alors on réécrit ces 80 % en Rust via PyO3, en quelques semaines, sans toucher au reste. La réécriture complète ne bat ce scénario dans aucun cas. »
+
+Le Défenseur maintient un seul point : si le profil montrait un service entièrement CPU-bound, petit et stable, la réécriture complète redeviendrait défendable.
+
+**Pesée.**
+- Le contre le plus lourd, à la fois probable et à fort impact : l'origine du problème n'est pas identifiée, et pour un backend typique la probabilité que le langage soit le goulot est faible.
+- Le second contre : le coût et le risque élevés d'une réécriture complète d'un système qui fonctionne.
+- Le pour existe mais reste conditionnel : un gain réel si la charge est CPU-bound.
+- Face aux alternatives, « profiler, puis optimiser ou réécrire seulement le point chaud » obtient la quasi-totalité du gain possible pour 5 à 20 % du coût, dans tous les scénarios. Le problème de fond n'est donc pas Rust. C'est l'ordre des étapes : on choisit la solution avant de connaître le problème.
+
+**Sources et limites.** Aucun code n'était disponible (répertoire vide). Les ordres de grandeur (part des entrées/sorties dans un backend web, écarts de vitesse entre Python et Rust) viennent de connaissances générales, pas d'une mesure sur votre système.
 
 ---
 
-### Délibération (résumé)
+**Verdict : RETRAVAILLE**
 
-**Cadrage**
-- *Faits* : le backend Python fonctionne. Rien n'a été mesuré.
-- *Hypothèses* : Python est le goulot. Rust apportera un gain visible. L'équipe sait livrer en Rust.
-- *Espoirs* : « ce sera plus rapide », et ce gain vaudra le coût.
-- *Hypothèse implicite* : la performance est aujourd'hui un problème. Rien ne l'indique.
-- *J'ai supposé le cas le plus probable* : un backend web ou API classique, sans incident de performance identifié.
-
-**Pré-mortem (dans 12 mois, c'est un échec)**
-1. Le temps de réponse était dominé par la base de données et le réseau. La version Rust n'est que marginalement plus rapide.
-2. La réécriture a pris 2 à 3 fois plus longtemps que prévu. Les deux versions ont coexisté, et les fonctionnalités ont été gelées pendant ce temps.
-3. Des régressions sont apparues : des comportements implicites de l'ancien code ont été perdus, et la couverture de tests était insuffisante pour servir de spécification.
-
-**Positions (initiale → finale)**
-- Sceptique : ABANDONNE → RETRAVAILLE. Le goulot n'est pas prouvé, mais il peut l'être en quelques jours. L'abandon ne serait justifié que si le profil montre des I/O dominantes.
-- Pragmatique : RETRAVAILLE → RETRAVAILLE. Il faudrait des mois pour revenir à parité de fonctionnalités, plus le coût de recrutement ou de montée en compétence sur Rust et une période de double maintenance.
-- Architecte : PIVOTE → RETRAVAILLE. Profiler, puis optimiser chirurgicalement. Seul un profil CPU-bound le ferait accepter une réécriture plus large.
-- Stratège : PIVOTE → PIVOTE. Il compare trois options : ne rien faire (la performance n'est pas un problème avéré), optimiser en Python après profilage, ou une extension Rust ciblée. Les trois battent la réécriture complète en coût par unité de gain.
-- Défenseur : FONCE SOUS CONDITIONS → FONCE SOUS CONDITIONS, à condition que le profil soit CPU-bound et que l'équipe maîtrise Rust.
-
-**Échange décisif**
-- *Défenseur* : « Rust est 10 à 50 fois plus rapide que Python. Le gain est garanti. »
-- *Architecte* : « Sur du code limité par le CPU, oui. Mais si 80 % d'une requête de 200 ms se passent à attendre PostgreSQL, accélérer infiniment les 20 % restants fait passer la requête de 200 à 160 ms. C'est la loi d'Amdahl. »
-- *Défenseur* : « Alors mesurons. Si c'est CPU, j'ai raison. »
-- *Président* : « Donc tout le monde est d'accord sur l'étape suivante, et ce n'est pas la réécriture. »
-
-**Pesée**
-- Côté coût : des mois de travail certains, un risque élevé de régression, et l'arrêt du développement de fonctionnalités pendant la réécriture.
-- Côté gain : il est incertain, il dépend d'une mesure qui coûte quelques jours, et une solution ciblée permet de l'obtenir en grande partie.
-- Conclusion : l'objectif « être plus performant » peut être légitime, mais l'ordre des étapes est inversé. La mesure doit venir avant la réécriture.
+- **Chances de succès estimées** : de 15 à 30 % pour la réécriture complète telle que proposée · **Confiance** : moyenne. L'estimation repose sur le profil typique d'un backend web dominé par les entrées/sorties. Votre code n'a pas été vu.
+- **Raison principale** : on ne sait ni s'il existe un problème de performance, ni où il se trouve. Une réécriture complète est la solution la plus chère à un problème non mesuré.
+- **Faille fatale** : aucune n'est établie. La faille centrale est soupçonnée : il est probable que le langage ne soit pas le goulot. Elle se tranche par la mesure.
+- **Ce qui changerait le verdict** :
+  1. Un profil en production (py-spy, quelques heures) qui montre une majorité du temps en CPU dans du code Python, et pas en attente de la base de données ou du réseau. Dans ce cas, le verdict passe à FONCE SOUS CONDITIONS pour une réécriture ciblée.
+  2. Un coût mesuré : une facture d'infrastructure, une latence p95/p99 hors objectif ou un SLA manqué, chiffrés en euros ou en clients perdus. Il suffit d'un export de facture et d'un tableau de bord APM.
+  3. Un prototype Rust du point chaud (PyO3, environ une semaine) qui démontre le gain réel de bout en bout.
+- **Meilleure alternative** : fixer une cible chiffrée (par exemple p95 < X ms), puis instrumenter (APM/OpenTelemetry), profiler et corriger d'abord les causes bon marché (requêtes, index, cache, async). Si un point chaud CPU persiste, le réécrire seul en Rust via PyO3/maturin et garder le reste en Python.
+- **Avis minoritaire** : le Défenseur. Si la mesure révèle un service petit, stable et majoritairement CPU-bound, avec un coût serveur significatif, la réécriture complète en Rust peut être rentable et plus simple à maintenir qu'un hybride Python/Rust.
