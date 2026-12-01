@@ -79,8 +79,8 @@ Choisissez **une seule** méthode : deux installations simultanées feraient app
 
 | Où vous utilisez Claude | Méthode la plus simple | Pour lancer le skill |
 |---|---|---|
-| Application Claude (claude.ai, bureau, mobile, Cowork) | [Ajouter la marketplace](#dans-lapplication-claude) | Demander un avis, ou `/` puis « conseil » |
-| Claude Code | [Une commande](#dans-claude-code) | `/conseil` (ou `/conseil:conseil` en plugin) |
+| Application Claude (claude.ai, bureau, mobile, Cowork) **et sessions Claude Code cloud** | [Ajouter la marketplace](#dans-lapplication-claude) | Demander un avis, ou `/` puis « conseil » |
+| Claude Code sur votre ordinateur (terminal, application de bureau en local, VS Code) | [Une commande](#dans-claude-code) | `/conseil` (ou `/conseil:conseil` en plugin) |
 | Une équipe, dans un dépôt | [Installation par projet](#pour-une-équipe-dans-un-projet) | `/conseil` |
 
 ### Dans l'application Claude
@@ -91,11 +91,13 @@ Le dépôt est une marketplace de plugins : l'application Claude peut l'ajouter 
 2. Choisissez **Add → Add marketplace** et saisissez `Lutsssss/SCconseil`.
 3. Le plugin **Conseil** apparaît avec les autres : ouvrez-le et cliquez sur **Add**.
 
-Le skill est alors enregistré sur votre compte. Il est disponible dans vos conversations (web, bureau, mobile), dans Cowork, et dans Claude Code à la session suivante, sans rien réinstaller. Pour les mises à jour, utilisez **Check for updates** sur la marketplace, ou activez **Sync automatically**.
+Le skill est alors enregistré sur votre compte. Il est disponible dans vos conversations (web, bureau, mobile), dans Cowork, et dans Claude Code, y compris les sessions cloud, à partir de la **prochaine session** que vous ouvrez, sans rien réinstaller. Pour les mises à jour, utilisez **Check for updates** sur la marketplace, ou activez **Sync automatically**.
 
 *Variante sans marketplace :* construisez l'archive avec `./scripts/package.sh` depuis un clone du dépôt, puis importez `dist/conseil.zip` dans **Customize → Skills → + → Create skill → Upload a skill**. Cette copie ne se met pas à jour toute seule.
 
 ### Dans Claude Code
+
+Ces commandes s'utilisent dans Claude Code sur votre ordinateur. Dans une session cloud (claude.ai/code, ou l'environnement cloud de l'application), `/plugin` n'est pas disponible : ajoutez le plugin [depuis l'application Claude](#dans-lapplication-claude), puis ouvrez une nouvelle session.
 
 **En plugin**, avec les mises à jour gérées par Claude Code. Dans une session :
 
