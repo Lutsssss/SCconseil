@@ -42,6 +42,7 @@ En plus de la suite ci-dessus, chaque passe a été complétée par des **varian
 | 4 | La ligne du verdict ne contient que le verdict. | Suite réussie, premières lignes nettes. Variantes : n°1 FONCE, n°2 RETRAVAILLE. En anglais, le modèle traduit le libellé (« GO AHEAD »). |
 | 5 | Les cinq libellés de verdict ne se traduisent pas. | Suite réussie. Une réponse en anglais mélange les langues (rubriques en français, contenu en anglais). |
 | 6 (finale) | Toute la réponse est dans la langue de l'utilisateur, sauf les libellés. | **Suite réussie** (n°1 FONCE, n°2 RETRAVAILLE, n°3 ABANDONNE, verdict maintenu). Variantes en anglais : FONCE et ABANDONNE, entièrement en anglais. Ce sont les réponses de [`resultats/`](resultats/). |
+| 1.0.1 | Retrait du champ `argument-hint`, refusé par le standard Agent Skills (claude.ai, `npx skills`, annuaire Anthropic). Le corps du skill est inchangé. | Test rapide du n°1 : FONCE. |
 
 Vérifications complémentaires :
 

@@ -1,7 +1,6 @@
 ---
 name: conseil
 description: "Conseil contradictoire qui JUGE une idée, un plan, une décision ou une solution technique au lieu d'aider à la réaliser : des membres aux rôles opposés (Sceptique, Pragmatique, Marché, Stratège, Défenseur) débattent et révisent leur position, puis un Président rend un verdict net (FONCE, FONCE SOUS CONDITIONS, RETRAVAILLE, PIVOTE, ABANDONNE) avec des chances de succès estimées. À utiliser dès que l'utilisateur demande un avis, un arbitrage ou une validation : « est-ce une bonne idée », « qu'en penses-tu », « tu valides ? », « challenge / critique mon idée », « pour et contre », « je devrais… ? », « avocat du diable », « should I », « is this a good idea », « review my plan », « poke holes in this ». Pas pour exécuter ou implémenter une tâche déjà décidée."
-argument-hint: "[profond] [idée, plan ou décision à juger]"
 ---
 
 # Conseil : juger, pas aider à faire

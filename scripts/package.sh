@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Construit dist/conseil.zip, à importer dans claude.ai (Personnaliser > Skills).
+# Construit dist/conseil.zip, à importer dans claude.ai (Customize → Skills → Upload a skill).
 # claude.ai n'accepte que les champs name, description, license, compatibility,
-# metadata et allowed-tools : les autres (ici argument-hint) sont retirés de la copie.
+# metadata et allowed-tools : tout autre champ ajouté plus tard serait retiré de la copie.
 set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
