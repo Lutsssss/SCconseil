@@ -25,6 +25,7 @@ Le problème corrigé : par défaut, un assistant est trop souvent d'accord avec
 - [Validation](#validation)
 - [Structure du dépôt](#structure-du-dépôt)
 - [Limites](#limites)
+- [Licence](#licence)
 
 ---
 
@@ -213,6 +214,7 @@ SCconseil/
 │   ├── README.md                Protocole et critères de réussite
 │   ├── run-validation.sh        Rejoue les tests dans des sessions neuves
 │   └── resultats/               Réponses obtenues lors de la dernière validation
+├── LICENSE                      Licence MIT
 └── README.md
 ```
 
@@ -224,3 +226,7 @@ SCconseil/
 - Les chances de succès sont des estimations raisonnées, pas des statistiques. Le skill indique sur quoi elles reposent et à quel point s'y fier.
 - Coût : environ 340 tokens par session pour la description du skill (toujours chargée), environ 4 000 à chaque appel (mesuré avec `claude plugin details`). Le mode profond multiplie ce coût par le nombre de membres, prend plusieurs minutes, et affiche de courts messages d'attente pendant que les membres délibèrent ; la réponse finale commence bien par le verdict.
 - Le verdict ne vaut que ce que valent les informations fournies. Donnez les contraintes réelles (budget, temps, compétences, données), pas seulement l'idée.
+
+## Licence
+
+[MIT](LICENSE) : vous pouvez utiliser, modifier et redistribuer ce skill librement, à condition de conserver la mention de copyright et la licence.
