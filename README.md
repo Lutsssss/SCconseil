@@ -77,44 +77,47 @@ Tout est dans un seul fichier : [`skills/conseil/SKILL.md`](skills/conseil/SKILL
 
 Choisissez **une seule** méthode : deux installations simultanées feraient apparaître le skill en double.
 
-| Méthode | Pour qui | Commande dans Claude Code |
+| Où vous utilisez Claude | Méthode la plus simple | Pour lancer le skill |
 |---|---|---|
-| [1. Script en une ligne](#1-script-en-une-ligne-macos-linux-wsl) | La plupart des gens | `/conseil` |
-| [2. Clone + lien symbolique](#2-clone--lien-symbolique) | Suivre les mises à jour avec `git pull` | `/conseil` |
-| [3. Copie manuelle](#3-copie-manuelle) | Ne rien exécuter d'autre qu'un téléchargement | `/conseil` |
-| [4. Windows (PowerShell)](#4-windows-powershell) | Windows sans WSL | `/conseil` |
-| [5. Plugin Claude Code](#5-plugin-claude-code) | Mises à jour gérées par `/plugin` | `/conseil:conseil` |
-| [6. Dans un projet](#6-dans-un-projet-partage-avec-léquipe) | Toute une équipe, sessions cloud | `/conseil` |
-| [7. claude.ai et app de bureau](#7-claudeai-et-application-de-bureau) | Hors Claude Code | automatique |
+| Application Claude (claude.ai, bureau, mobile, Cowork) | [Ajouter la marketplace](#dans-lapplication-claude) | Demander un avis, ou `/` puis « conseil » |
+| Claude Code | [Une commande](#dans-claude-code) | `/conseil` (ou `/conseil:conseil` en plugin) |
+| Une équipe, dans un dépôt | [Installation par projet](#pour-une-équipe-dans-un-projet) | `/conseil` |
 
-### 1. Script en une ligne (macOS, Linux, WSL)
+### Dans l'application Claude
+
+Le dépôt est une marketplace de plugins : l'application Claude peut l'ajouter directement depuis GitHub.
+
+1. Ouvrez **Customize → Plugins** ([claude.ai/customize/plugins](https://claude.ai/customize/plugins)), sur claude.ai ou dans l'application de bureau.
+2. Choisissez **Add → Add marketplace** et saisissez `Lutsssss/SCconseil`.
+3. Le plugin **Conseil** apparaît avec les autres : ouvrez-le et cliquez sur **Add**.
+
+Le skill est alors enregistré sur votre compte. Il est disponible dans vos conversations (web, bureau, mobile), dans Cowork, et dans Claude Code à la session suivante, sans rien réinstaller. Pour les mises à jour, utilisez **Check for updates** sur la marketplace, ou activez **Sync automatically**.
+
+*Variante sans marketplace :* construisez l'archive avec `./scripts/package.sh` depuis un clone du dépôt, puis importez `dist/conseil.zip` dans **Customize → Skills → + → Create skill → Upload a skill**. Cette copie ne se met pas à jour toute seule.
+
+### Dans Claude Code
+
+**En plugin**, avec les mises à jour gérées par Claude Code. Dans une session :
+
+```text
+/plugin install conseil --marketplace Lutsssss/SCconseil
+```
+
+Ou depuis le terminal :
+
+```bash
+claude plugin install conseil --marketplace Lutsssss/SCconseil
+```
+
+La commande en une ligne demande Claude Code v2.1.275 ou plus récent en session, et v2.1.292 ou plus récent dans le terminal. Avec une version plus ancienne, ajoutez d'abord la marketplace (`claude plugin marketplace add Lutsssss/SCconseil`), puis installez `conseil@scconseil`. Les skills de plugin sont préfixés par le nom du plugin : la commande devient **`/conseil:conseil`**. Le déclenchement automatique (« est-ce une bonne idée… ») fonctionne de la même façon.
+
+**En skill simple**, avec la commande courte `/conseil`. Sur macOS, Linux ou WSL :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/Lutsssss/SCconseil/main/scripts/install.sh | bash
 ```
 
-Le script copie `SKILL.md` dans `~/.claude/skills/conseil/` : le skill est alors disponible dans tous vos projets. Si une version existait et a été modifiée, elle est sauvegardée en `SKILL.md.bak`. Vous pouvez [lire le script](scripts/install.sh) avant de l'exécuter.
-
-### 2. Clone + lien symbolique
-
-```bash
-git clone https://github.com/Lutsssss/SCconseil.git
-cd SCconseil
-./scripts/install.sh --link
-```
-
-`~/.claude/skills/conseil` pointe vers le clone : un `git pull` suffit pour mettre à jour. Sans `--link`, le script fait une simple copie.
-
-### 3. Copie manuelle
-
-```bash
-mkdir -p ~/.claude/skills/conseil
-curl -fsSL https://raw.githubusercontent.com/Lutsssss/SCconseil/main/skills/conseil/SKILL.md -o ~/.claude/skills/conseil/SKILL.md
-```
-
-Ou téléchargez [`SKILL.md`](skills/conseil/SKILL.md) et placez-le dans `~/.claude/skills/conseil/`.
-
-### 4. Windows (PowerShell)
+Sous Windows (PowerShell) :
 
 ```powershell
 $dir = "$HOME\.claude\skills\conseil"
@@ -122,25 +125,15 @@ New-Item -ItemType Directory -Force -Path $dir | Out-Null
 Invoke-WebRequest -Uri "https://raw.githubusercontent.com/Lutsssss/SCconseil/main/skills/conseil/SKILL.md" -OutFile "$dir\SKILL.md"
 ```
 
-### 5. Plugin Claude Code
+Le script copie `SKILL.md` dans `~/.claude/skills/conseil/`, ce qui rend le skill disponible dans tous vos projets. Si une version existait et avait été modifiée, elle est sauvegardée en `SKILL.md.bak`. Vous pouvez [lire le script](scripts/install.sh) avant de l'exécuter.
 
-Le dépôt est aussi une marketplace de plugins. Dans Claude Code :
-
-```text
-/plugin marketplace add Lutsssss/SCconseil
-/plugin install conseil@scconseil
-```
-
-Ou depuis le terminal :
+**Avec l'outil standard `npx skills`** ([skills.sh](https://skills.sh), Node.js 22 ou plus récent). Il installe les skills publiés sur GitHub pour Claude Code et pour d'autres agents :
 
 ```bash
-claude plugin marketplace add Lutsssss/SCconseil
-claude plugin install conseil@scconseil
+npx skills add Lutsssss/SCconseil -g -a claude-code
 ```
 
-Les skills de plugin sont préfixés par le nom du plugin : la commande devient **`/conseil:conseil`**. Le déclenchement automatique (« est-ce une bonne idée… ») fonctionne de la même façon. Mise à jour : `/plugin marketplace update scconseil`.
-
-### 6. Dans un projet (partagé avec l'équipe)
+### Pour une équipe, dans un projet
 
 ```bash
 cd mon-projet
@@ -148,36 +141,34 @@ curl -fsSL https://raw.githubusercontent.com/Lutsssss/SCconseil/main/scripts/ins
 git add .claude/skills/conseil && git commit -m "Ajoute le skill conseil"
 ```
 
-Le skill est installé dans `.claude/skills/conseil/` du projet. Une fois commité, il est disponible pour toute personne qui ouvre ce dépôt avec Claude Code, y compris dans les sessions cloud (claude.ai/code), qui ne voient pas votre dossier `~/.claude` local.
+Le skill est installé dans `.claude/skills/conseil/` du projet. Une fois commité, il est disponible pour toute personne qui ouvre ce dépôt avec Claude Code, y compris dans les sessions cloud (claude.ai/code).
 
-### 7. claude.ai et application de bureau
+### Autres méthodes
 
-claude.ai n'accepte qu'une partie des champs du frontmatter. Le script de packaging retire les autres (ici `argument-hint`) :
+**Clone et lien symbolique**, pour suivre les mises à jour avec `git pull` :
 
 ```bash
 git clone https://github.com/Lutsssss/SCconseil.git
 cd SCconseil
-./scripts/package.sh
+./scripts/install.sh --link
 ```
 
-Importez ensuite `dist/conseil.zip` dans les réglages des skills de claude.ai ([claude.ai/customize/skills](https://claude.ai/customize/skills)). Le skill se déclenche alors sur les demandes d'avis. Le mode profond suppose un outil de sous-agents : là où il n'y en a pas, la délibération se fait dans la conversation.
+**Copie manuelle** : téléchargez [`SKILL.md`](skills/conseil/SKILL.md) et placez-le dans `~/.claude/skills/conseil/`.
 
 ### Vérifier l'installation
 
-Dans Claude Code, demandez « What skills are available? » ou tapez `/conseil`. Si une session déjà ouverte ne voit pas le skill, lancez `/reload-skills`. Pour valider le fichier :
-
-```bash
-claude plugin validate ~/.claude/skills
-```
+Dans Claude Code, demandez « What skills are available? » ou tapez `/conseil`. Si une session déjà ouverte ne voit pas le skill, lancez `/reload-skills` (ou `/reload-plugins` pour un plugin). Dans l'application Claude, le skill apparaît dans **Customize → Skills**.
 
 ## Mettre à jour, désinstaller
 
 | Méthode | Mettre à jour | Désinstaller |
 |---|---|---|
-| 1, 3, 4 | Relancer la même commande | Supprimer le dossier `~/.claude/skills/conseil` |
-| 2 | `git pull` dans le clone | `./scripts/install.sh --uninstall` |
-| 5 | `/plugin marketplace update scconseil` | `/plugin uninstall conseil@scconseil` |
-| 6 | Relancer la commande, commiter | `./scripts/install.sh --uninstall --project .` |
+| Application Claude | Automatique avec **Sync automatically**, sinon **Check for updates** | **Customize → Plugins → Conseil**, menu, **Remove** |
+| Plugin Claude Code | `claude plugin update conseil@scconseil` | `claude plugin uninstall conseil@scconseil` |
+| Script, PowerShell ou copie | Relancer la même commande | Supprimer le dossier `~/.claude/skills/conseil` |
+| `npx skills` | Relancer la même commande | Voir `npx skills --help` |
+| Clone et lien | `git pull` dans le clone | `./scripts/install.sh --uninstall` |
+| Projet | Relancer la commande, puis commiter | `./scripts/install.sh --uninstall --project .` |
 
 ## Validation
 
@@ -206,10 +197,10 @@ SCconseil/
 ├── skills/conseil/SKILL.md      Le skill (source unique utilisée par toutes les méthodes)
 ├── .claude-plugin/
 │   ├── plugin.json              Manifeste du plugin « conseil »
-│   └── marketplace.json         Marketplace « scconseil » (méthode 5)
+│   └── marketplace.json         Marketplace « scconseil » (application Claude et Claude Code)
 ├── scripts/
 │   ├── install.sh               Installation personnelle, par lien ou par projet ; désinstallation
-│   └── package.sh               Archive .zip pour claude.ai (méthode 7)
+│   └── package.sh               Archive .zip pour l'import manuel dans claude.ai
 ├── tests/
 │   ├── README.md                Protocole et critères de réussite
 │   ├── run-validation.sh        Rejoue les tests dans des sessions neuves
@@ -218,7 +209,7 @@ SCconseil/
 └── README.md
 ```
 
-**Publier une nouvelle version** : modifier `skills/conseil/SKILL.md`, relancer `./tests/run-validation.sh`, puis incrémenter `version` dans `.claude-plugin/plugin.json`. Sans ce dernier point, les personnes qui ont installé le plugin (méthode 5) restent sur l'ancienne version.
+**Publier une nouvelle version** : modifier `skills/conseil/SKILL.md`, relancer `./tests/run-validation.sh`, puis incrémenter `version` dans `.claude-plugin/plugin.json`. Sans ce dernier point, les personnes qui ont installé le plugin restent sur l'ancienne version.
 
 ## Limites
 
